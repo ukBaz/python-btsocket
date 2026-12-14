@@ -91,6 +91,10 @@ The format of the `send` command is :
 
 `response = send(<command_name>, <adapter index>, <positional paramters>)`
 
+For commands that use `<non-controller>` instead of a controller index, pass
+`None` (or `0xffff`) as the adapter index. The library encodes either value as
+the non-controller index `0xffff`.
+
 The command name is taken from the heading in the documentation with the spaces
 and the word "Command" removed. A typical response is given below:
 ::
