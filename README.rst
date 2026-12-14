@@ -28,13 +28,16 @@ protocol pieces.
 
 Socket (How)
 ############
-This library came into being because of a Bug in Python as documented at:
+This library came into being because of a limitation in Python as documented at:
 https://bugs.python.org/issue36132
 
-Python currently does not allow any way to initialize hci_channel, so you
-cannot use a `user channel` socket and so instead `btmgmt_socket` in
-**btsocket/btmgmt_socket.py** accesses the `user channel` by using the
-underlying libc socket.
+Python 3.14 added support for selecting the Linux HCI channel in
+``socket.bind()``. Python 3.13 and earlier cannot initialize ``hci_channel``
+in the same way, so `btmgmt_socket` in **btsocket/btmgmt_socket.py** uses the
+underlying libc socket for compatibility with those versions.
+
+Native socket support has not yet been validated against hardware in this
+project.
 
 Protocol (What)
 ###############
