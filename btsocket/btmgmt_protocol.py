@@ -1058,7 +1058,8 @@ def reader(pckt):
         return None
     event_frame = events.get(header.event_code.value)
     if event_frame is None:
-        logger.debug('No frame for btmgmt event %s, skipping', header.event_code)
+        logger.debug('No frame for btmgmt event %s, skipping',
+                     header.event_code)
         return None
 
     cmd_params = event_frame.decode(evt_params)
