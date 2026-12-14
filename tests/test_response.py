@@ -112,3 +112,20 @@ class TestCmdReponse(unittest.TestCase):
 
 if __name__ == '__main__':
     unittest.main()
+
+
+class TestUnknownEvent(unittest.TestCase):
+    """#15: an event code the enum does not have is skipped, not a crash."""
+
+    def test_unknown_event_code_returns_none(self):
+        # event code 0x002f, controller 0, no parameters
+        self.assertIsNone(btmgmt_protocol.reader(b'\x2f\x00\x00\x00'))
+
+    def test_unknown_event_with_payload_returns_none(self):
+        # event code 0x002f with four bytes of payload
+        self.assertIsNone(
+            btmgmt_protocol.reader(b'\x2f\x00\x04\x00\x01\x02\x03\x04'))
+
+    def test_known_event_still_reads(self):
+        recvd = b'\x01\x00\xff\xff\x06\x00\x01\x00\x00\x01\x0e\x00'
+        self.assertIsNotNone(btmgmt_protocol.reader(recvd))

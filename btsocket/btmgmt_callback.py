@@ -45,6 +45,8 @@ class Mgmt:
         data = self.sock.recv(100)
         pkt = btmgmt_protocol.reader(data)
         logger.info('pkt: [%s]', pkt)
+        if pkt is None:
+            return
         if pkt.header.event_code in self._event_callbacks:
             self._event_callbacks[pkt.header.event_code](pkt, self)
         if not self.running:
