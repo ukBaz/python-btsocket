@@ -1049,8 +1049,17 @@ def reader(pckt):
     # <- Command Packet    ->
     # <- cmd_header ->|<- cmd_frame ->
     header = EventHeader()
-    evt_params = header.decode(pckt)
+    try:
+        evt_params = header.decode(pckt)
+    except ValueError:
+        # An event newer than the Events enum. The kernel can send one
+        # while a command is in flight, so it is skipped, not fatal (#15).
+        logger.debug('Skipping an unknown btmgmt event: %s', pckt)
+        return None
     event_frame = events.get(header.event_code.value)
+    if event_frame is None:
+        logger.debug('No frame for btmgmt event %s, skipping', header.event_code)
+        return None
 
     cmd_params = event_frame.decode(evt_params)
     if cmd_params:

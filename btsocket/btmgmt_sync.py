@@ -27,6 +27,9 @@ def send(*args):
         logger.debug('Received: %s', raw_data)
         data = btmgmt_protocol.reader(raw_data)
         logger.debug('Received btmgmt frames: %s', data)
+        if data is None:
+            # An event this version does not know; not our reply.
+            continue
         if data.cmd_response_frame:
             response_recvd = True
 
