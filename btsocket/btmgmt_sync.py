@@ -16,6 +16,11 @@ def _as_packet(pkt_objs):
 def send(*args):
     response_recvd = False
     pkt_objs = btmgmt_protocol.command(*args)
+    expected_command = pkt_objs.header.cmd_code
+    command_events = (
+        btmgmt_protocol.Events.CommandCompleteEvent,
+        btmgmt_protocol.Events.CommandStatusEvent,
+    )
     logger.debug('Sending btmgmt frames %s', pkt_objs)
     cmd_pkt = _as_packet(pkt_objs)
     # print('cmd pkt', [f'{octets:x}' for octets in cmd_pkt])
@@ -30,7 +35,8 @@ def send(*args):
         if data is None:
             # An event this version does not know; not our reply.
             continue
-        if data.cmd_response_frame:
+        if (data.header.event_code in command_events
+                and data.event_frame.command_opcode == expected_command):
             response_recvd = True
 
     btmgmt_socket.close(sock)

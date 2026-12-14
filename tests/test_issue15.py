@@ -15,10 +15,12 @@ class TestUnknownEventHandling(unittest.TestCase):
     def test_sync_send_skips_unknown_event(self):
         sock = mock.Mock()
         sock.recv.side_effect = [UNKNOWN_EVENT, KNOWN_RESPONSE]
+        command_packet = btmgmt_protocol.command(
+            'ReadManagementVersionInformation', None)
 
         with mock.patch.object(
                 btmgmt_sync.btmgmt_protocol, 'command',
-                return_value=[]) as command, \
+                return_value=command_packet) as command, \
                 mock.patch.object(
                     btmgmt_sync.btmgmt_socket, 'open',
                     return_value=sock), \
